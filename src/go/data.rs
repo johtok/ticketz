@@ -11,8 +11,11 @@ pub fn query(store: &Store, filter: Option<&str>) -> Result<()> {
     let tickets = store.list()?;
     let json = serde_json::to_string(&nullable(&tickets))?;
     if let Some(filter) = filter {
+        // jq 1.6 does not accept `--` before a program. Prefix with whitespace
+        // so a program beginning with `-` is not interpreted as an option.
+        let program = format!(" {filter}");
         let child = Command::new("jq")
-            .args(["--", filter])
+            .arg(program)
             .stdin(Stdio::piped())
             .spawn();
         match child {

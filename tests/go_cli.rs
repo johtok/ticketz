@@ -116,9 +116,11 @@ fn go_filters_search_metrics_and_bulk() {
         t.text(&[
             "query",
             "[.[] | select(.Status==\"open\") | .ID] | join(\",\")"
-        ]),
-        "\"tic-bbbb\"\n"
+        ])
+        .trim_end(),
+        "\"tic-bbbb\""
     );
+    assert_eq!(t.text(&["query", "--", "-1"]).trim_end(), "-1");
 }
 
 #[test]
